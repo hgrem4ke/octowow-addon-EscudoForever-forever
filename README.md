@@ -4,17 +4,17 @@ Two curved shield bars for priests: you on the left, your targeted ally on the r
 
 **Target client:** OctoWoW Forever (interface 16001).
 
-**Status:** checked in simulation only, not yet in game.
+**Status (1.0.0-octowow.3):** the full curve, the number and the removal on break were checked in game on yourself, and the ally bar on a grouped player. The estimated drain was confirmed in game: the curve goes down on each absorbed hit.
 
 ## How it works
 
 Going by the public code of an OctoWoW gateway, the client receives the shield buff but no absorb amount. It is not confirmed that the official client uses that code. By default (`source octo`):
 
-- the curve stays **full while Power Word: Shield is up** and disappears with the buff;
-- the number is the **capacity of the rank you cast** (`max 942`), **not what is left**. It is read from the spell tooltip, with vanilla values as a fallback. Healing power is not added;
-- the pale line counts **30 s from your own cast**;
+- the curve disappears with the buff. Each absorbed hit lowers it by an **estimate**: the size of a recent hit taken without shield (the client keeps the real amounts secret);
+- the number is the **capacity of the shield's rank** (`max 942`), **not what is left**. It is read from the spell tooltip, with vanilla values as a fallback. Healing power is not added;
+- the pale line is the client's own shield duration;
 - the optional purple line estimates Weakened Soul (15 s);
-- a shield the addon did not see you cast shows `max ?`.
+- another priest's shield is drawn the same way.
 
 The ally bar needs a party or raid and a friendly target.
 
@@ -25,6 +25,7 @@ The ally bar needs a party or raid and a friendly target.
 | `/efshield` or `/escudo` | Settings |
 | `/efshield move` / `lock` | Move / lock the bars |
 | `/efshield test` | 15 s preview |
+| `/efshield estimate off` / `on` | Keep the curve full / estimated drain |
 | `/efshield max 500` / `max auto` | Fix the capacity / read it from the tooltip again |
 | `/efshield source octo` / `native` | OctoWoW display / original display with the client's absorb values |
 | `/efshield diag` | Print what the client answers |

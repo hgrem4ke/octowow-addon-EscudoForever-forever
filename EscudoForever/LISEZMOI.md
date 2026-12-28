@@ -1,21 +1,21 @@
 # Priest Shield Forever pour OctoWoW Forever : guide de test
 
-Adaptation de Priest Shield Forever 1.0.0 (ZanoX). **Elle n'a jamais été testée en jeu**, seulement sur un client simulé. Il faut un prêtre pour la vérifier.
+Adaptation de Priest Shield Forever 1.0.0 (ZanoX). Version actuelle : `1.0.0-octowow.3`. Vérifié en jeu : sur soi-même, la courbe pleine, le chiffre et la disparition à la casse ; la barre de l'allié sur un joueur du groupe ; la jauge qui descend à chaque coup absorbé (estimation).
 
 ## Ce que l'addon doit faire
 
 Deux courbes : **toi à gauche**, **l'allié ciblé à droite** (en groupe ou en raid).
 
-- La courbe reste pleine tant que Mot de pouvoir : Bouclier est actif, puis disparaît.
+- La courbe disparaît avec Mot de pouvoir : Bouclier. À chaque coup absorbé, elle descend d'une **estimation** : la taille d'un coup récent reçu sans bouclier. Le client garde les vrais montants secrets.
 - `max 942` est la **capacité** du rang lancé, **pas ce qu'il reste**.
-- La ligne claire sur le côté compte 30 s depuis ton lancement.
-- `max ?` : l'addon ne t'a pas vu lancer ce bouclier.
+- La ligne claire sur le côté montre la durée restante du bouclier.
+- Le bouclier d'un autre prêtre s'affiche de la même façon.
 
 ## Installation
 
 1. Copie le dossier `EscudoForever` dans `_forever_\Interface\AddOns`, dans le dossier du jeu.
 2. Relance complètement le jeu.
-3. Au chargement, le chat doit afficher `Priest Shield Forever: v1.0.0-octowow.1 loaded`. L'addon est en anglais sur un client français.
+3. Au chargement, le chat doit afficher `Priest Shield Forever: v1.0.0-octowow.3 loaded`. L'addon est en anglais sur un client français.
 4. Tape `/console scriptErrors 1` pour voir les erreurs Lua.
 
 ## Tests
@@ -30,6 +30,8 @@ Deux courbes : **toi à gauche**, **l'allié ciblé à droite** (en groupe ou en
 | 6 | Changer de cible puis revenir sur l'allié | Sa courbe et son minuteur reviennent |
 | 7 | `/efshield source native`, bouclier, prendre des coups | Noter si un chiffre apparaît et **s'il baisse** |
 | 8 | `/efshield source octo` | Retour à l'affichage OctoWoW |
+| 9 | Prendre un ou deux coups sans bouclier, puis bouclier et se laisser taper | La jauge descend à chaque « Absorb » ; `max N` reste tant que le bouclier est là |
+| 10 | Si rien ne descend : `/efshield diag` | La ligne `diag hits` (à envoyer en capture) |
 
 ## À renvoyer
 

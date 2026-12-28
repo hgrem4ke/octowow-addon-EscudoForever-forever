@@ -41,7 +41,7 @@ function namespace.CreateAuraTimer(bar)
     host:SetAllPoints(bar.track)
     host:Hide()
 
-    local container, realBar, preview, slotButton, holder
+    local container, realBar, preview, slotButton
     local initialized = pcall(function()
         container = CreateFrame("AuraContainer", nil, host, "CustomAuraContainerTemplate")
         container:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
@@ -64,13 +64,6 @@ function namespace.CreateAuraTimer(bar)
                 })
                 realBar = status
                 slotButton = button
-                -- A child of the client's aura slot follows the real buff's visibility.
-                -- A failure here must not take the native duration bar down with it.
-                pcall(function()
-                    local frame = CreateFrame("Frame", nil, button)
-                    frame:SetAllPoints(button)
-                    holder = frame
-                end)
             end,
         })
         assert(realBar, "Native shield duration bar was not initialized")
@@ -91,8 +84,7 @@ function namespace.CreateAuraTimer(bar)
     end
 
     local enabled = true
-    local controller = { frame = realBar, previewFrame = preview, host = host,
-        button = slotButton, holder = holder }
+    local controller = { frame = realBar, previewFrame = preview, host = host, button = slotButton }
 
     function controller:Clear()
         host:Hide()

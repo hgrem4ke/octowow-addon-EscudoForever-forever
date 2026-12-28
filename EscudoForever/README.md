@@ -2,18 +2,18 @@
 
 By @ZanoX · WoW: Forever 1.60.1 · Interface 16001 · Priest only
 
-## OctoWoW edition (1.0.0-octowow.1)
+## OctoWoW edition (1.0.0-octowow.3)
 
 OctoWoW is a 1.12 server played with the Forever client. The remaining absorb amount does not reach the client, so by default (`source octo`):
 
-- the curve stays **full while Power Word: Shield is up** and disappears with the buff;
-- the number is the **capacity of the rank you cast** (`max 942`), read from the spell tooltip, or vanilla values if there is none. It is **not** what is left. Healing power is not added;
-- the pale line counts **30 s from your own cast**, for you and your ally;
-- a shield you did not cast shows `max ?`.
+- the curve disappears with the buff. Each absorbed hit lowers it by an **estimate**: the size of a recent hit taken without shield (`/efshield estimate off` keeps it full);
+- the number is the **capacity of the shield's rank** (`max 942`), read from the spell tooltip, or vanilla values if there is none. It is **not** what is left. Healing power is not added;
+- the pale line is the client's own shield duration;
+- another priest's shield is drawn the same way.
 
 `/efshield max N` corrects the capacity, `/efshield max auto` reads the tooltip again. `/efshield source native` restores the original behaviour, for a client that does provide absorb amounts. `/efshield diag` prints what the client answers.
 
-**Not tested in game.** Checked only with a simulated client. The sections below describe the original addon and apply to `source native`.
+In game, the full curve, the number and its removal when the shield breaks were checked on yourself with 1.0.0-octowow.2, and the ally bar works on a grouped player. With 1.0.0-octowow.3, the estimated drain was confirmed in game. The sections below describe the original addon and apply to `source native`.
 
 ## English
 

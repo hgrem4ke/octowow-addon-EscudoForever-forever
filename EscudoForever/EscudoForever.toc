@@ -4,7 +4,7 @@
 ## Notes-esES: Barras de absorción para sacerdotes y su aliado seleccionado. Cliente Forever de OctoWoW.
 ## Notes-esMX: Barras de absorción para sacerdotes y su aliado seleccionado. Cliente Forever de OctoWoW.
 ## Author: ZanoX
-## Version: 1.0.0-octowow.1
+## Version: 1.0.0-octowow.3
 ## SavedVariablesPerCharacter: EscudoForeverDB
 ## IconTexture: Interface\Icons\Spell_Holy_PowerWordShield
 

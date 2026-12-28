@@ -2,7 +2,7 @@
 -- Secret values flow ONLY to native display APIs. Never derive damage from them.
 local ADDON, namespace = ...
 local L = namespace.L
-local VERSION = "1.0.0-octowow.1"
+local VERSION = "1.0.0-octowow.3"
 local db, options, minimapButton, inactiveReason
 local Update
 local castTracker
@@ -115,7 +115,10 @@ local function ApplyPosition(bar)
         (bar.unit == "player" and 1 or -1) * db.width * FOOT_CENTER_OFFSET, -4)
     bar.amount:SetFont(STANDARD_TEXT_FONT, db.textSize, "THICKOUTLINE")
     bar.title:SetFont(STANDARD_TEXT_FONT, math.max(9, db.textSize - 5), "OUTLINE")
-    if bar.octoView then pcall(bar.octoView.Layout, bar.octoView, db) end
+    if bar.octoView then
+        local ok, err = pcall(bar.octoView.Layout, bar.octoView, db)
+        if not ok then namespace.Octo.lastError = tostring(err) end
+    end
 end
 
 local function SetInteraction()
@@ -286,6 +289,11 @@ local function InitializeCastTracker()
         CastConfirmed = function(unit, guid, spellID, castGUID, successAt)
             castLog.confirmed = true
             if octoTracker then octoTracker:Record(guid, spellID, successAt) end
+            local view = bars[unit].octoView
+            if view then
+                local ok, err = pcall(view.NewShield, view, spellID)
+                if not ok then namespace.Octo.lastError = tostring(err) end
+            end
             if db.showWeakenedSoul and weakenedSoulTracker then
                 weakenedSoulTracker:Record(unit, guid, successAt)
             end
@@ -325,13 +333,13 @@ local function RenderAmount(bar, amount, reference, forceVisible)
     else bar.absorbLayer:SetAlpha(amount) end
 end
 
--- OctoWoW: capacity of the rank you cast while the buff is up. No remaining amount.
+-- OctoWoW: capacity of the shield's rank while the buff is up. No remaining amount.
 local function UpdateOctoBar(bar, preview)
     local view = bar.octoView
     local override = db[bar.unit].override
 
     if preview or (not db.locked and not InCombatLockdown()) then
-        if view then view:Hide() end
+        if view then view:SetShown(false) end
         RenderAmount(bar, 1000, 1000, true)
         local sample = namespace.Octo.GetCapacity(10901, override)
         bar.amount:SetFormattedText(L.OCTO_MAX, sample)
@@ -340,13 +348,19 @@ local function UpdateOctoBar(bar, preview)
 
     bar.absorbLayer:SetAlpha(0)
     if not view then return end
-    if bar.unit == "target" and not IsFriendlyTarget() then view:Hide(); return end
+    if bar.unit == "target" and not IsFriendlyTarget() then view:SetShown(false); return end
+    -- The client's aura slots follow the buff and carry the number themselves.
+    if view.native then
+        if not InCombatLockdown() and namespace.Octo.ShieldMissing(bar.unit) then view:ResetDrain() end
+        view:SetShown(true)
+        return
+    end
 
     local ok, guid = pcall(UnitGUID, bar.unit)
     local record = ok and octoTracker and octoTracker:Get(guid) or nil
     -- Without the client's aura slot, an early break is only visible when the
     -- client answers openly (out of combat).
-    if record and not view.native and not InCombatLockdown()
+    if record and not InCombatLockdown()
         and GetTime() - record.castAt > 1 and namespace.Octo.ShieldMissing(bar.unit) then
         octoTracker:Forget(guid)
         record = nil
@@ -354,7 +368,7 @@ local function UpdateOctoBar(bar, preview)
 
     local capacity = namespace.Octo.GetCapacity(record and record.spell, override)
     view:Render(record, capacity and string.format(L.OCTO_MAX, capacity) or L.OCTO_UNKNOWN)
-    if view.native or record then view:Show() else view:Hide() end
+    view:SetShown(record ~= nil)
 end
 
 local function UpdateBar(bar, preview)
@@ -362,7 +376,7 @@ local function UpdateBar(bar, preview)
         UpdateOctoBar(bar, preview)
         return
     end
-    if bar.octoView then bar.octoView:Hide() end
+    if bar.octoView then bar.octoView:SetShown(false) end
     local forceVisible = preview or (not db.locked and not InCombatLockdown())
     if preview then
         -- Keep observing real applications while the demonstration is visible.
@@ -499,8 +513,8 @@ local function MakeBar(unit)
         bar.weakenedSoul = namespace.CreateWeakenedSoulBar(bar)
     end
     if namespace.Octo then
-        local ok, view = pcall(namespace.Octo.CreateView, bar)
-        if ok then bar.octoView = view end
+        local ok, view = pcall(namespace.Octo.CreateView, bar, db)
+        if ok then bar.octoView = view else namespace.Octo.lastError = tostring(view) end
     end
 
     bar:SetScript("OnDragStart", function(self)
@@ -539,6 +553,12 @@ local function PreserveManualReference(bar, value)
     bar.autoRecord = record
 end
 
+local function RefreshOctoViews()
+    for _, bar in pairs(bars) do
+        if bar.octoView then bar.octoView:Refresh() end
+    end
+end
+
 local function SetReference(value, unit)
     if not PlainNumber(value, 1, 10000000) then
         Print(L.INVALID_REFERENCE)
@@ -549,6 +569,7 @@ local function SetReference(value, unit)
             if not unit or unit == key then db[key].override = value end
         end
         previewUntil = 0
+        RefreshOctoViews()
         Update()
         Print(string.format(L.OCTO_OVERRIDE_SAVED, value))
         return
@@ -571,6 +592,7 @@ local function ClearOverride(unit)
     for key in pairs(bars) do
         if not unit or unit == key then db[key].override = nil end
     end
+    RefreshOctoViews()
     Update()
     Print(L.OCTO_OVERRIDE_CLEARED)
 end
@@ -726,6 +748,10 @@ local function Command(message)
         if arg == "octo" then SetSource("octo")
         elseif arg == "native" or arg == "nativo" then SetSource("native")
         else Print(L.SOURCE_USAGE) end
+    elseif command == "estimate" or command == "estimacion" then
+        db.estimate = arg ~= "off"
+        for _, bar in pairs(bars) do ApplyPosition(bar) end
+        Print(db.estimate and L.OCTO_ESTIMATE_ON or L.OCTO_ESTIMATE_OFF)
     elseif command == "diag" then
         namespace.Octo.Diagnose(Print, { bars = bars, source = db.source, log = castLog })
     elseif command == "calibrar" then
@@ -798,6 +824,7 @@ events:SetScript("OnEvent", function(self, event, unit, arg2, arg3, arg4)
         end
         self:RegisterUnitEvent("UNIT_ABSORB_AMOUNT_CHANGED", "player", "target")
         self:RegisterUnitEvent("UNIT_AURA", "player", "target")
+        self:RegisterUnitEvent("UNIT_COMBAT", "player", "target")
         self:RegisterUnitEvent("UNIT_NAME_UPDATE", "target")
         self:RegisterUnitEvent("UNIT_FLAGS", "target")
         self:RegisterUnitEvent("UNIT_FACTION", "target")
@@ -814,6 +841,16 @@ events:SetScript("OnEvent", function(self, event, unit, arg2, arg3, arg4)
         return
     end
     if not db or inactiveReason then return end
+    if event == "UNIT_COMBAT" then
+        -- arg2 action, arg3 flag, arg4 amount (secret on OctoWoW)
+        local bar = not Secret(unit) and bars[unit]
+        if bar and bar.octoView and db.source == "octo" then
+            local ok, err = pcall(bar.octoView.Hit, bar.octoView, arg2, arg3, arg4)
+            if not ok then namespace.Octo.lastError = tostring(err) end
+        end
+        return
+    end
+    if event == "PLAYER_TARGET_CHANGED" and bars.target.octoView then bars.target.octoView:ResetDrain() end
     if castTracker then
         if event == "UNIT_SPELLCAST_SENT" then
             local _, reason = castTracker:Sent(unit, arg2, arg3, arg4)
@@ -844,6 +881,7 @@ events:SetScript("OnEvent", function(self, event, unit, arg2, arg3, arg4)
         if bars.player.auraTimer then bars.player.auraTimer:Clear() end
     end
     if event == "PLAYER_REGEN_DISABLED" then previewUntil = 0 end
+    if event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then RefreshOctoViews() end
     if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then SetInteraction() end
     Update()
 end)

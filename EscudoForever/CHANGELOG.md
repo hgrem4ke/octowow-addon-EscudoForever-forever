@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0-octowow.3 (OctoWoW Forever client)
+
+- Estimated drain: each fully absorbed hit lowers the curve by the size of a recent hit taken without shield. The client keeps those amounts secret, so they go straight to status bars and no remaining number can be shown.
+- A hit that reaches health, or your own new cast, fills the curve again. `/efshield estimate off` keeps it full.
+- Checked in game: the curve goes down on each absorbed hit.
+
+## 1.0.0-octowow.2 (OctoWoW Forever client)
+
+- Fix, seen in game with 1.0.0-octowow.1: oversized red bars and no number. The drawing hung on the client's aura slot was never fully built.
+- Everything in an aura slot is now built once. The number comes from one slot per rank, so it also shows for another priest's shield.
+- The duration line is the client's own again; the 30 s cast timer only remains for a client without aura slots.
+- Not yet checked in game.
+
 ## 1.0.0-octowow.1 (OctoWoW Forever client)
 
 - New default source `octo`: full curve while the shield buff is up, capacity of the cast rank, 30 s timer from your cast. No remaining amount, which OctoWoW does not send.
