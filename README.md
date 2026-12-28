@@ -6,8 +6,6 @@ Two curved shield bars for priests: you on the left, your targeted ally on the r
 
 **Status:** checked in simulation only, not yet in game.
 
-**Private repository.** The original licence does not allow distributing modified versions without the author's written permission. See [Licence](#licence).
-
 ## How it works
 
 Going by the public code of an OctoWoW gateway, the client receives the shield buff but no absorb amount. It is not confirmed that the official client uses that code. By default (`source octo`):
