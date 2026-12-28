@@ -1,0 +1,27 @@
+Priest Shield Forever
+Copyright (c) 2026 ZanoX. All Rights Reserved.
+
+Permission is granted, free of charge, to download this addon from a distribution
+source authorized by ZanoX, install it, and use it for your personal gameplay.
+You may make the copies reasonably necessary for installation and personal
+backup, and access and read the supplied source code.
+
+No permission is granted to reuse the code or documentation in another work,
+create or distribute derivative works, redistribute or republish this addon or
+its contents, sublicense it, or sell it, unless ZanoX gives separate written
+permission. All rights not expressly granted above are reserved. Keep this
+copyright and license notice with permitted copies.
+
+These terms apply only to original material in this addon owned by ZanoX.
+They do not claim ownership of, or grant rights in, Blizzard Entertainment's
+games, names, trademarks, icons, textures, or other third-party material.
+References to assets supplied by the game do not transfer ownership of them.
+The bundled curved textures from Shield Aura Forever remain under the MIT
+License reproduced in THIRD_PARTY_NOTICES.txt and are exempt from the reuse
+and redistribution restrictions above.
+
+The addon is provided "as is", without warranties, to the extent permitted by
+applicable law. Nothing in this license excludes or restricts statutory rights,
+exceptions, or limitations that cannot lawfully be waived or restricted.
+
+Free access to readable source code does not grant an open-source license.

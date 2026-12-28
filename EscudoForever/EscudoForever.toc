@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Priest Shield Forever - OctoWoW
+## Notes: Priest shield bars for you and your selected ally. OctoWoW Forever client.
+## Notes-esES: Barras de absorción para sacerdotes y su aliado seleccionado. Cliente Forever de OctoWoW.
+## Notes-esMX: Barras de absorción para sacerdotes y su aliado seleccionado. Cliente Forever de OctoWoW.
+## Author: ZanoX
+## Version: 1.0.0-octowow.1
+## SavedVariablesPerCharacter: EscudoForeverDB
+## IconTexture: Interface\Icons\Spell_Holy_PowerWordShield
+
+Localization.lua
+CastReferenceTracker.lua
+AuraTimer.lua
+OctoShield.lua
+WeakenedSoul.lua
+VisualSettings.lua
+EscudoForever.lua
